@@ -9,7 +9,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.ContainerInput;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -18,20 +17,20 @@ import java.util.Set;
 public class LoadoutKeybindClient implements ClientModInitializer {
 	private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(LoadoutKeybind.id("main"));
 	private static final Map<Integer, Integer> LOADOUT_SCREEN_KEYS = Map.ofEntries(
-			Map.entry(GLFW.GLFW_KEY_1, 14),
-			Map.entry(GLFW.GLFW_KEY_2, 15),
-			Map.entry(GLFW.GLFW_KEY_3, 16),
-			Map.entry(GLFW.GLFW_KEY_4, 23),
-			Map.entry(GLFW.GLFW_KEY_5, 24),
-			Map.entry(GLFW.GLFW_KEY_6, 25),
-			Map.entry(GLFW.GLFW_KEY_7, 32),
-			Map.entry(GLFW.GLFW_KEY_8, 33),
-			Map.entry(GLFW.GLFW_KEY_9, 34),
-			Map.entry(GLFW.GLFW_KEY_0, 41),
-			Map.entry(GLFW.GLFW_KEY_MINUS, 42),
-			Map.entry(GLFW.GLFW_KEY_EQUAL, 43),
-			Map.entry(GLFW.GLFW_KEY_Q, 17),
-			Map.entry(GLFW.GLFW_KEY_E, 44)
+			Map.entry(InputConstants.KEY_1, 14),
+			Map.entry(InputConstants.KEY_2, 15),
+			Map.entry(InputConstants.KEY_3, 16),
+			Map.entry(InputConstants.KEY_4, 23),
+			Map.entry(InputConstants.KEY_5, 24),
+			Map.entry(InputConstants.KEY_6, 25),
+			Map.entry(InputConstants.KEY_7, 32),
+			Map.entry(InputConstants.KEY_8, 33),
+			Map.entry(InputConstants.KEY_9, 34),
+			Map.entry(InputConstants.KEY_0, 41),
+			Map.entry(InputConstants.KEY_MINUS, 42),
+			Map.entry(InputConstants.KEY_EQUALS, 43),
+			Map.entry(InputConstants.KEY_Q, 17),
+			Map.entry(InputConstants.KEY_E, 44)
 	);
 	private static final Set<Integer> HELD_LOADOUT_SCREEN_KEYS = new HashSet<>();
 
@@ -41,8 +40,8 @@ public class LoadoutKeybindClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		openLoadoutKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key." + LoadoutKeybind.MOD_ID + ".open_loadout",
-				InputConstants.Type.KEYSYM,
-				GLFW.GLFW_KEY_R,
+				InputConstants.Type.KEYBOARD,
+				InputConstants.KEY_R,
 				CATEGORY
 		));
 
@@ -75,7 +74,7 @@ public class LoadoutKeybindClient implements ClientModInitializer {
 	}
 
 	private static void openLoadout(Minecraft minecraft) {
-		if (minecraft.screen != null || minecraft.player == null || minecraft.getConnection() == null) {
+		if (minecraft.gui.screen() != null || minecraft.player == null || minecraft.getConnection() == null) {
 			return;
 		}
 
@@ -83,7 +82,7 @@ public class LoadoutKeybindClient implements ClientModInitializer {
 	}
 
 	private static boolean isLoadoutsScreen(Minecraft minecraft) {
-		return minecraft.screen instanceof AbstractContainerScreen<?> screen
+		return minecraft.gui.screen() instanceof AbstractContainerScreen<?> screen
 				&& screen.getTitle().getString().contains("Loadouts");
 	}
 
@@ -93,8 +92,7 @@ public class LoadoutKeybindClient implements ClientModInitializer {
 			return;
 		}
 
-		var window = minecraft.getWindow();
-		HELD_LOADOUT_SCREEN_KEYS.removeIf(keyCode -> !InputConstants.isKeyDown(window, keyCode));
+		HELD_LOADOUT_SCREEN_KEYS.removeIf(keyCode -> !InputConstants.isKeyDown(keyCode));
 	}
 
 	private static void clickSlot(Minecraft minecraft, int slot) {
